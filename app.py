@@ -1,6 +1,11 @@
 import streamlit as st
 from src.chatbot import get_answer
 from data.urls import URLS
+import os
+from src.ingest import build_database
+
+if not os.path.exists("./chroma_db"):
+    build_database()
 
 # 1. Page configuration
 st.set_page_config(page_title="Multi-Website AI Chatbot", page_icon="🤖", layout="centered")
