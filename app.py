@@ -10,7 +10,7 @@ from src.chatbot import get_answer
 from data.urls import URLS
 from src.ingest import build_database
 
-if not os.path.exists("./chroma_db"):
+if not os.path.exists("./chroma_db") or not os.listdir("./chroma_db"):
     build_database()
 
 # 1. Page configuration
