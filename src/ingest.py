@@ -21,11 +21,20 @@ def build_database():
     )
 
     # Add in small batches to stay within free API rate limits
-    batch_size = 25
+    batch_size = 5
     for i in range(0, len(chunks), batch_size):
         batch = chunks[i : i + batch_size]
-        vectorstore.add_documents(batch)
-        time.sleep(2)
+        while True:
+            try:
+                vectorstore.add_documents(batch)
+                break
+            except Exception as e:
+                if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
+                    print("Rate limit hit, waiting 60 seconds...")
+                    time.sleep(60)
+                else:
+                    raise e
+        time.sleep(10)
 
     print(f"Done! Saved {len(chunks)} chunks to chroma_db.")
 
