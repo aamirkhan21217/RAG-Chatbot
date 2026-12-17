@@ -1,7 +1,13 @@
+import os
 import streamlit as st
+from dotenv import load_dotenv
+
+load_dotenv()
+if "GOOGLE_API_KEY" in st.secrets:
+    os.environ["GOOGLE_API_KEY"] = st.secrets["GOOGLE_API_KEY"]
+
 from src.chatbot import get_answer
 from data.urls import URLS
-import os
 from src.ingest import build_database
 
 if not os.path.exists("./chroma_db"):
