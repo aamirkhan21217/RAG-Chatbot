@@ -1,4 +1,5 @@
 import os
+import shutil
 import streamlit as st
 from dotenv import load_dotenv
 
@@ -29,6 +30,14 @@ with st.sidebar:
     if st.button("🗑️ Clear Chat History"):
         st.session_state.messages = []
         st.rerun()
+        
+    if st.button("🔄 Rebuild Knowledge Base"):
+    if os.path.exists("./chroma_db"):
+        shutil.rmtree("./chroma_db")
+    with st.spinner("Scraping websites and rebuilding database..."):
+        build_database()
+    st.success("Database rebuilt!")
+
 
 # 3. Initialize chat history
 if "messages" not in st.session_state:
