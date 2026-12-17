@@ -32,11 +32,15 @@ with st.sidebar:
         st.rerun()
 
     if st.button("🔄 Rebuild Knowledge Base"):
-            if os.path.exists("./chroma_db"):
-                shutil.rmtree("./chroma_db")
-            with st.spinner("Scraping websites and rebuilding database..."):
-                build_database()
-            st.success("Database rebuilt!")
+        import chromadb
+        chromadb.api.client.SharedSystemClient.clear_system_cache()
+        if os.path.exists("./chroma_db"):
+            shutil.rmtree("./chroma_db")
+        with st.spinner("Scraping websites and rebuilding database..."):
+            build_database()
+        st.success("Database rebuilt!")
+        st.rerun()
+
 
 # 3. Initialize chat history
 if "messages" not in st.session_state:
