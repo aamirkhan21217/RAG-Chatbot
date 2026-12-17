@@ -1,3 +1,4 @@
+import time
 from dotenv import load_dotenv
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
@@ -9,16 +10,23 @@ load_dotenv()
 def build_database():
     docs = load_websites()
     print("Splitting text into chunks...")
-    splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
+    splitter = RecursiveCharacterTextSplitter(chunk_size=2000, chunk_overlap=200)
     chunks = splitter.split_documents(docs)
 
-    print("Creating embeddings and saving to ChromaDB...")
+    print(f"Creating embeddings for {len(chunks)} chunks...")
     embeddings = GoogleGenerativeAIEmbeddings(model="gemini-embedding-001")
-    Chroma.from_documents(
-        documents=chunks,
-        embedding=embeddings,
+    vectorstore = Chroma(
+        embedding_function=embeddings,
         persist_directory="./chroma_db"
     )
+
+    # Add in small batches to stay within free API rate limits
+    batch_size = 25
+    for i in range(0, len(chunks), batch_size):
+        batch = chunks[i : i + batch_size]
+        vectorstore.add_documents(batch)
+        time.sleep(2)
+
     print(f"Done! Saved {len(chunks)} chunks to chroma_db.")
 
 if __name__ == "__main__":
