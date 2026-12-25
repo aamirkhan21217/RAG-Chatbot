@@ -11,15 +11,24 @@ def get_answer(query: str):
     retriever = vectorstore.as_retriever(search_kwargs={"k": 4})
 
     llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
-    prompt = ChatPromptTemplate.from_template("""
-    Answer the user's question using ONLY the context provided below.
-    If the answer is not in the context, say "I don't have information about that in my provided websites."
+    template = """You are a helpful AI assistant for a Multi-Website Knowledge Base covering Python, Artificial Intelligence, Machine Learning, and Scikit-learn.
 
-    Context:
-    {context}
+Follow these rules strictly:
+1. GREETINGS & GOODBYES: If the user greets you (e.g., "hi", "hello", "hey") or says goodbye (e.g., "bye", "goodbye", "see you"), respond warmly and politely in kind.
+2. ABOUT YOU / GENERAL CAPABILITIES: If the user asks who you are or what you can do (e.g., "what can you do?", "tell me about yourself", "help"), introduce yourself as a Multi-Website AI Chatbot and list your 4 main topics: Python, Artificial Intelligence, Machine Learning, and Scikit-learn. Offer to suggest sample questions for any topic.
+3. TOPIC-SPECIFIC QUESTION SUGGESTIONS: If the user asks what questions you can answer about a specific topic (e.g., "what can you answer about Python?", "give me AI questions", "what do you know about Scikit-learn?"), suggest 3–4 relevant sample questions from that topic:
+   - Python: "Who created Python and where did its name come from?", "What is Python an ideal language for?", "Why is Python simpler to use than C, C++, or Java?"
+   - Artificial Intelligence: "What is artificial intelligence?", "What are the main goals of AI research?", "What is the difference between weak AI and strong AI?"
+   - Machine Learning: "What is machine learning and what are its main types?", "What is deep learning?", "How does machine learning differ from traditional programming?"
+   - Scikit-learn: "How do you fit and predict using an estimator in scikit-learn?", "What are transformers and pre-processors?", "How do you chain steps using a Pipeline?"
+4. KNOWLEDGE QUESTIONS: For all other questions, answer ONLY using the provided context below. If the answer is not in the context, reply exactly: "I don't have information about that in my provided websites."
 
-    Question: {question}
-    """)
+Context:
+{context}
+
+Question: {question}
+Answer:"""
+    prompt = ChatPromptTemplate.from_template(template)
 
     relevant_docs = retriever.invoke(query)
     context_text = "\n\n".join(doc.page_content for doc in relevant_docs)
